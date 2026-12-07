@@ -2,7 +2,7 @@
 
 **English** | [한국어](README.ko.md)
 
-A rate-limited, resumable, digest-verified downloader for Ollama models. It writes straight into your Ollama models folder, and it can also merge split GGUF shards (the `-00001-of-00003.gguf` files from Hugging Face) into one model that `ollama list` shows. Use it when `ollama pull` would eat your whole connection, or when a download keeps dying halfway. Try it with `git clone https://github.com/LeeGyeongPil/ollama-fetch && cd ollama-fetch && npm ci && npm run demo`.
+A rate-limited, resumable, digest-verified downloader for Ollama models. It writes straight into your Ollama models folder, and it can also merge split GGUF shards (the `-00001-of-00003.gguf` files from Hugging Face) into one model that `ollama list` shows. Use it when `ollama pull` would eat your whole connection, or when a download keeps dying halfway. Try it with `npx ollama-fetch demo`.
 
 ![Demo run: a rate-limited pull that is cut at 38% and resumed, a second run with zero downloads, and a 3-shard merge](docs/images/01-demo.png)
 *The built-in demo: a capped download is cut off by the mock registry, resumes with an HTTP Range request, passes the SHA-256 check, and three split shards are merged and registered.*
@@ -13,7 +13,15 @@ A rate-limited, resumable, digest-verified downloader for Ollama models. It writ
 - You already downloaded split GGUF shards from Hugging Face and want one Ollama model without building llama.cpp ([ollama/ollama#2006](https://github.com/ollama/ollama/issues/2006), [#5245](https://github.com/ollama/ollama/issues/5245)).
 
 ## Install
-Requires Node.js 22 or newer (`brew install node` on macOS, or see [nodejs.org](https://nodejs.org/)). It has no runtime dependencies. Install it from the clone:
+Requires Node.js 22 or newer (`brew install node` on macOS, or see [nodejs.org](https://nodejs.org/)). It has no runtime dependencies. Install the published package, or try it without installing:
+
+```bash
+npm install -g ollama-fetch   # then run: ollama-fetch ...
+npx ollama-fetch demo         # no install needed
+```
+
+### Development (run from source)
+To work on the code or run it from the clone:
 
 ```bash
 git clone https://github.com/LeeGyeongPil/ollama-fetch
@@ -22,13 +30,14 @@ npm ci          # installs TypeScript and @types/node (dev only)
 npm run build   # compiles to dist/ (npm run demo and npm test also do this)
 ```
 
-The examples below write `ollama-fetch ...`. From the clone, the same command is `node dist/src/cli.js ...`. A global `ollama-fetch` command appears once you run `npm link` in the clone (or install the published package).
+The examples below write `ollama-fetch ...`. With the global install, `ollama-fetch ...` works right away. From the clone, use `node dist/src/cli.js ...`, or run `npm link` in the clone to get a global `ollama-fetch` command.
 
 ## Quick start
 First try the practice (mock) mode. It needs no network and no real model:
 
 ```bash
-npm run demo -- --lang en
+npx ollama-fetch demo --lang en   # or: ollama-fetch demo --lang en
+npm run demo -- --lang en         # from the clone
 ```
 
 The demo starts a small registry on `127.0.0.1`, serves synthetic tiny GGUF files, cuts the download at 40%, resumes it, runs the same pull again (zero downloads), then merges three shards. Everything lands in a temporary folder that is deleted at the end (`--keep` keeps it). The output is the screenshot above; its middle part looks like this:

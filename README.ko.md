@@ -2,7 +2,7 @@
 
 [English](README.md) | **한국어**
 
-속도 제한·이어받기·무결성 검사를 지원하는 Ollama 모델 다운로더입니다. Ollama 모델 폴더에 바로 저장하고, 분할된 GGUF 파일(Hugging Face 의 `-00001-of-00003.gguf` 같은 샤드)을 하나로 병합해 `ollama list` 에 보이게 할 수도 있습니다. `ollama pull` 이 회선을 다 차지하거나 받다가 자꾸 끊길 때 쓰세요. 바로 해 보기: `git clone https://github.com/LeeGyeongPil/ollama-fetch && cd ollama-fetch && npm ci && npm run demo`.
+속도 제한·이어받기·무결성 검사를 지원하는 Ollama 모델 다운로더입니다. Ollama 모델 폴더에 바로 저장하고, 분할된 GGUF 파일(Hugging Face 의 `-00001-of-00003.gguf` 같은 샤드)을 하나로 병합해 `ollama list` 에 보이게 할 수도 있습니다. `ollama pull` 이 회선을 다 차지하거나 받다가 자꾸 끊길 때 쓰세요. 바로 해 보기: `npx ollama-fetch demo`.
 
 ![데모 실행: 38% 에서 끊겼다가 이어받는 속도 제한 받기, 다운로드 0회인 두 번째 실행, 3개 샤드 병합](docs/images/01-demo.ko.png)
 *내장 데모: 모의 레지스트리가 연결을 끊으면 HTTP Range 요청으로 이어받고, SHA-256 검사를 통과하며, 분할 샤드 3개를 병합·등록합니다.*
@@ -13,7 +13,15 @@
 - Hugging Face 에서 받은 분할 GGUF 를 llama.cpp 빌드 없이 Ollama 모델 하나로 만들고 싶은 분 ([ollama/ollama#2006](https://github.com/ollama/ollama/issues/2006), [#5245](https://github.com/ollama/ollama/issues/5245))
 
 ## 설치
-Node.js 22 이상이 필요합니다(macOS: `brew install node`, 그 밖에는 [nodejs.org](https://nodejs.org/)). 실행 시 의존 패키지는 없습니다. 클론해서 설치합니다.
+Node.js 22 이상이 필요합니다(macOS: `brew install node`, 그 밖에는 [nodejs.org](https://nodejs.org/)). 실행 시 의존 패키지는 없습니다. 게시된 패키지를 설치하거나, 설치 없이 바로 실행합니다.
+
+```bash
+npm install -g ollama-fetch   # 이후 실행: ollama-fetch ...
+npx ollama-fetch demo         # 설치 없이 실행
+```
+
+### 개발용 (소스에서 실행)
+코드를 고치거나 클론에서 실행하려면 이렇게 합니다.
 
 ```bash
 git clone https://github.com/LeeGyeongPil/ollama-fetch
@@ -22,13 +30,14 @@ npm ci          # TypeScript 와 @types/node 설치(개발용)
 npm run build   # dist/ 로 컴파일(npm run demo, npm test 도 알아서 컴파일)
 ```
 
-아래 예시는 `ollama-fetch ...` 로 적습니다. 클론 폴더에서는 같은 명령이 `node dist/src/cli.js ...` 입니다. 클론에서 `npm link` 를 하면(또는 게시된 패키지를 설치하면) 전역 `ollama-fetch` 명령이 생깁니다.
+아래 예시는 `ollama-fetch ...` 로 적습니다. 전역 설치를 하면 `ollama-fetch ...` 가 바로 동작합니다. 클론 폴더에서는 `node dist/src/cli.js ...` 를 쓰거나, 클론에서 `npm link` 를 하면 전역 `ollama-fetch` 명령이 생깁니다.
 
 ## 빠르게 시작하기
 먼저 연습용 모의(mock) 모드로 해 보세요. 네트워크도 실제 모델도 필요 없습니다.
 
 ```bash
-npm run demo -- --lang ko
+npx ollama-fetch demo --lang ko   # 또는: ollama-fetch demo --lang ko
+npm run demo -- --lang ko         # 클론에서
 ```
 
 데모는 `127.0.0.1` 에 작은 레지스트리를 띄우고 합성 소형 GGUF 를 내려주며, 40% 지점에서 끊고 이어받고, 같은 pull 을 다시 돌려(다운로드 0회) 보여 준 뒤 샤드 3개를 병합합니다. 파일은 임시 폴더에 만들어지고 끝나면 지워집니다(`--keep` 이면 남깁니다). 출력은 위 스크린샷이고, 가운데 부분은 이렇습니다.
