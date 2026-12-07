@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1 - 2026-12-07
+- Docs: README install section now leads with `npm install -g ollama-fetch` and `npx ollama-fetch demo`; building from source moved to a development subsection. No code change.
+
 ## 0.2.0 - 2026-11-24
 - Requires Node.js 22 or newer (`engines >=22`). Node 20 reached end of life on 2026-04-30.
 - Tests: `npm test` now runs only the hermetic unit suite (`test/unit`): an in-memory mock registry, a fake clock and a network guard, so no sockets and no real waiting. Real-socket tests moved to `npm run test:net`, the real-internet test to `npm run test:e2e` (the `OLLAMA_FETCH_E2E` switch is gone).
